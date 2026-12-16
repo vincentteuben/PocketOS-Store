@@ -1,0 +1,27 @@
+name: Store validation
+on:
+  pull_request:
+  push:
+    branches: [main, "app/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests
+      - run: python3 tools/store.py build --output dist
+      - run: python3 tools/store.py preview examples/lab-tap-grid --output preview
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pocketos-store-preview
+          path: |
+            dist/
+            preview/
+          retention-days: 7
+          if-no-files-found: error

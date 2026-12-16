@@ -1,0 +1,9 @@
+{
+  "id": "lab-tap-grid",
+  "name": "Tap Grid",
+  "description": "A development fixture: touch a tile or move between tiles using arrow keys.",
+  "version": "1.0.0",
+  "author": "PocketOS contributors",
+  "license": "MIT",
+  "format": "raith-web-v1"
+}
