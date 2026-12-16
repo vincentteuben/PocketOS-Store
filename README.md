@@ -11,7 +11,13 @@ This is the official, open community catalogue for [PocketOS](https://github.com
 3. The LLM works in **your own fork of this Store**, never in the official OS/runtime repositories. It creates an application branch, builds the preview and writes a new episode of the fictional PocketOS office serial. Review both.
 4. Choose **Accept & submit**, **Change** or **Hold**. Explicit acceptance and submission approval authorize a pull request, not a merge. A maintainer reviews code, licensing, runtime compatibility, safety, journal and evidence before merging. Only accepted merged stories become official canon.
 
-[The Create user journey](CREATE.md) · [The PocketOS office journal](JOURNAL_FORMAT.md)
+## The PocketOS Chronicles
+
+**Come for the apps. Stay for the story.**
+
+Every new app brings a new original chapter of the ongoing fictional PocketOS office series. Familiar characters, office chaos, running jokes and evolving storylines connect the apps into one continuing adventure. Read the full chapter with your preview; accepted stories continue the official canon. You never need to buy credits or create an app just to enjoy the series.
+
+[The Create user journey](CREATE.md) · [The PocketOS Chronicles editorial guide](JOURNAL_FORMAT.md)
 
 Detailed instructions: [CONTRIBUTING.md](CONTRIBUTING.md), [LLM entry point](llms.txt), [security model](SECURITY.md).
 

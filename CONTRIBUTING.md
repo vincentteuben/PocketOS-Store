@@ -29,7 +29,7 @@ Make an app in a fork: put exactly these four files in `apps/<id>/`.
 
 1. Follow [CREATE.md](CREATE.md). Review the plan and cost estimate before generation; review the fictional journal and test the actual candidate, where supported, before submitting.
 2. Obtain explicit acceptance and submission approval. Include actual console/runtime evidence, target/browser, runtime revision, controls, source copyright/license, journal review, and known limitations in the PR. If a target has not been run, say so.
-3. Maintainers check the whole diff, including workflow modifications; review app behavior in an isolated disposable environment and review the standalone fictional story for privacy, authorship, continuity and tone. Syntax/manifest checks are not a security sandbox or device acceptance.
+3. Maintainers check the whole diff, including workflow modifications; review app behavior in an isolated disposable environment and review the standalone fictional story for privacy, authorship, continuity, character voices and literary quality using the editorial checklist in [JOURNAL_FORMAT.md](JOURNAL_FORMAT.md). Syntax/manifest checks are not a security sandbox or device acceptance.
 4. Maintainers alone merge accepted entries. No direct writes by community users to official `main`. The Store may reject malicious, misleading, infringing, untested or incompatible software.
 5. To release an update, increment the version and repeat review. A maintainer can remove an unsafe listing. Catalogue digests identify previews, not signatures or malware certification.
 

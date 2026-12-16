@@ -90,12 +90,17 @@ to real user data. See [SECURITY.md](SECURITY.md).
 
 ## The PocketOS office journal
 
+**The PocketOS Chronicles — Come for the apps. Stay for the story.**
+
 An original app is the next episode of the fictional PocketOS company
-serial. Include one `apps/<id>/JOURNAL.md` in the same fork branch, after
+serial. Apply the mandatory [editorial contract and checklist](JOURNAL_FORMAT.md):
+character-driven scenes, ongoing story arcs, authentic voices and a
+standalone payoff. Write for the pleasure of reading, not to pressure
+people into spending or generating more apps. Include one `apps/<id>/JOURNAL.md` in the same fork branch, after
 build authorization, and offer it with the preview. Storytelling is
 part of the pleasure, not a substitute for engineering or evidence.
 
-- Read [the established fictional team](https://github.com/vincentteuben/PocketOS/blob/main/docs/TEAM.md) (when available; otherwise use the public project team description) and a bounded sample (e.g. three) of the latest accepted Store stories in chronological official PR merge/commit order, oldest of that sample first, not alphabetical app ID. Maintain character voices, the existing setting, consequences and a thread that the next episode can continue. For simultaneous submissions that did not have access to each other, write parallel/interleaved scenes, not an invented episode sequence. Do not assign a new shared mutable index. If an earlier story or chronology is unavailable, state that rather than invent its content.
+- Read [the established fictional team](https://github.com/vincentteuben/PocketOS/blob/main/doc/TEAM.md) (when available; otherwise use the public project team description) and a bounded sample (e.g. three) of the latest accepted Store stories in chronological official PR merge/commit order, oldest of that sample first, not alphabetical app ID. Maintain character voices, the existing setting, consequences and a thread that the next episode can continue. For simultaneous submissions that did not have access to each other, write parallel/interleaved scenes, not an invented episode sequence. Do not assign a new shared mutable index. If an earlier story or chronology is unavailable, state that rather than invent its content.
 - Write a short, genuinely enjoyable chapter (roughly 500–900 words by
   default; a shorter, stronger story is welcome) with scene-setting,
   natural dialogue, absurd office humour, a small turning point or
@@ -110,7 +115,7 @@ part of the pleasure, not a substitute for engineering or evidence.
   secrets, private conversations, real personal details, real-world
   personal accusations, or presumed user emotions. User-specific
   story material requires explicit permission; default to omitting it.
-- A draft chapter stays in the app fork with the candidate; show a teaser
+- A draft chapter stays in the app fork with the candidate; show a spoiler-free teaser
   and let the user review the full text before submission. A rejected
   app's chapter is not official canon. Only merged submissions become
   canonical; accepted chapters are not silently rewritten.
