@@ -19,6 +19,18 @@ Every new app brings a new original chapter of the ongoing fictional PocketOS of
 
 [The Create user journey](CREATE.md) · [The PocketOS Chronicles editorial guide](JOURNAL_FORMAT.md)
 
+### Read the series
+
+Download the `pocketos-chronicles` artifact from the latest successful [Store validation run on official main](https://github.com/vincentteuben/PocketOS-Store/actions/workflows/validate.yml?query=branch%3Amain), unzip it and open `index.html`. The offline reader has a table of contents and previous/next chapter navigation. No RAITH runtime, login to the reader, or app generation is needed. The artifact has a seven-day retention; a public deployment is not yet configured.
+
+Or generate the reader from a complete clone of official `main`:
+
+```sh
+python tools/chronicles.py --ref main --output chronicles
+```
+
+Open `chronicles/index.html`; `chronicles/index.json` is the derived chapter index for tools and LLMs. A shallow clone must fetch complete history first. The reader uses first-parent acceptance order, includes only currently listed app journals, and preserves appended chapters in order. Chapters appearing at the same commit are tied and ordered by app ID. PR/branch artifacts are draft previews, not canon.
+
 Detailed instructions: [CONTRIBUTING.md](CONTRIBUTING.md), [LLM entry point](llms.txt), [security model](SECURITY.md).
 
 ## Catalogue and local preview

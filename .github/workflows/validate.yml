@@ -14,6 +14,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python3 -m unittest discover -s tests
       - run: python3 tools/store.py build --output dist
       - run: python3 tools/store.py preview examples/lab-tap-grid --output preview
@@ -23,5 +24,12 @@ jobs:
           path: |
             dist/
             preview/
+          retention-days: 7
+          if-no-files-found: error
+      - run: python3 tools/chronicles.py --ref HEAD --output chronicles
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pocketos-chronicles
+          path: chronicles/
           retention-days: 7
           if-no-files-found: error

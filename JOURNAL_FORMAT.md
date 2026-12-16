@@ -8,8 +8,9 @@ The first line must be a level-one chapter title. Immediately follow it
 with the literal notice shown below (a blank line is allowed). Write at
 least one substantive paragraph of original fiction. Use basic Markdown
 prose only; no URLs, embedded images, or raw HTML. UTF-8, max 32 KiB.
-The builder copies the Markdown bytes and exposes a separate SHA-256;
-it does not evaluate links, render HTML or execute content.
+The preview builder copies the Markdown bytes and exposes a separate SHA-256;
+it does not evaluate links, render HTML or execute content. The separate
+Chronicles reader escapes all contributed text and displays plain prose.
 
 ```markdown
 # The title of the chapter
@@ -20,7 +21,8 @@ The office had barely recovered from yesterday's adventure when...
 ```
 
 This notice remains at the start of the journal when a future release
-appends a separately titled chapter. Preserve accepted episodes exactly.
+appends a separately titled chapter using another level-one heading (`# Title`),
+without repeating the notice. Leave all earlier bytes unchanged. Preserve accepted episodes exactly.
 Do not declare imaginary tests PASS. Factual controls, runtime, review
 and test results belong in the PR and preview status, not this story.
 
@@ -100,8 +102,10 @@ the app or embedded software. An update can continue the serial as well.
 4. Only the exact independently accepted and merged chapter becomes canon.
    Preserve accepted chapters verbatim; new episodes append on updates.
    The reading order across apps is the official acceptance history;
-   a public reader or generated chronological index may be built separately
-   from that history without a shared writable story counter.
+   the static reader (`tools/chronicles.py`) and generated `index.json` reconstruct
+   it without a shared writable story counter. Prior accepted chapters cannot
+   be rewritten; delisted apps are excluded from the reader. Same-commit
+   chapters are tied, with app ID as the stable display order.
 5. Present a short, spoiler-free, engaging teaser and the complete chapter
    with the playable preview. Review the story alongside the app; the reader
    may request story revisions independently of app revisions.
