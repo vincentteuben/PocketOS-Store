@@ -27,6 +27,14 @@ class StoreTests(unittest.TestCase):
         self.assertIn(b"RAITH runtime license", html)
         self.assertTrue(html.endswith(store.END + after))
         self.assertIn(b"const app =", html)
+        journal = (output / info["journal"]).read_bytes()
+        self.assertEqual(journal, (self.app / "JOURNAL.md").read_bytes())
+        self.assertEqual(info["journal_sha256"], store.digest(journal))
+        metadata = json.loads((output / info["id"] / "preview.json").read_text(encoding="utf-8"))
+        self.assertEqual(metadata["build_status"], "assembled-syntax-checked")
+        self.assertEqual(metadata["runtime_execution"], "not-run")
+        self.assertEqual(metadata["sha256"], info["sha256"])
+        self.assertTrue((output / info["id"] / "README.txt").is_file())
         self.assertTrue((output / info["id"] / "RAITH-LICENSE").is_file())
         self.assertTrue((output / info["id"] / "LICENSE").is_file())
 
@@ -45,6 +53,26 @@ class StoreTests(unittest.TestCase):
 
     def test_reject_extra_files(self):
         (self.app / "secret.txt").write_text("extra")
+        with self.assertRaises(ValueError):
+            store.read_app(self.app)
+
+    def test_reject_missing_journal(self):
+        (self.app / "JOURNAL.md").unlink()
+        with self.assertRaises(ValueError):
+            store.read_app(self.app)
+
+    def test_reject_journal_without_notice(self):
+        (self.app / "JOURNAL.md").write_text("# Chapter\nReal result: green\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            store.read_app(self.app)
+
+    def test_reject_active_journal_markup(self):
+        (self.app / "JOURNAL.md").write_text("# Chapter\n" + store.JOURNAL_NOTICE + "\n<img src=x>\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            store.read_app(self.app)
+
+    def test_reject_oversized_journal(self):
+        (self.app / "JOURNAL.md").write_text("# Chapter\n" + store.JOURNAL_NOTICE + "\n" + "x" * store.JOURNAL_MAX_BYTES, encoding="utf-8")
         with self.assertRaises(ValueError):
             store.read_app(self.app)
 

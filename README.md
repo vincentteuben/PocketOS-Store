@@ -8,8 +8,10 @@ This is the official, open community catalogue for [PocketOS](https://github.com
 
 1. Ask your LLM: `Create github.com/vincentteuben/PocketOS Make an original falling-block puzzle!`
 2. Review Eline's visual concept and Isis's estimated LLM cost. Say **Hey ho, let's go!** to authorize the build.
-3. The LLM works in **your own fork of this Store**, never in the official OS/runtime repositories. It creates an application branch, builds the preview and offers it for your acceptance.
-4. Only after you accept it, submit a pull request here. A maintainer reviews code, licensing, runtime compatibility, safety and evidence before merging.
+3. The LLM works in **your own fork of this Store**, never in the official OS/runtime repositories. It creates an application branch, builds the preview and writes a new episode of the fictional PocketOS office serial. Review both.
+4. Choose **Accept & submit**, **Change** or **Hold**. Explicit acceptance and submission approval authorize a pull request, not a merge. A maintainer reviews code, licensing, runtime compatibility, safety, journal and evidence before merging. Only accepted merged stories become official canon.
+
+[The Create user journey](CREATE.md) · [The PocketOS office journal](JOURNAL_FORMAT.md)
 
 Detailed instructions: [CONTRIBUTING.md](CONTRIBUTING.md), [LLM entry point](llms.txt), [security model](SECURITY.md).
 
@@ -25,7 +27,7 @@ python tools/store.py preview examples/lab-tap-grid --output preview
 python -m unittest discover -s tests
 ```
 
-The build produces `dist/catalog.json` and one downloadable HTML preview per approved app. The example produces `preview/lab-tap-grid/index.html`. This is the original pinned RAITH/ATUM app runner with only its application block replaced. It requires the exact compatible RAITH runtime installed on the same permitted origin; no silent runtime install or fallback renderer. A generated HTML file is not proof of successful execution.
+The build produces `dist/catalog.json` and one downloadable HTML preview per approved app. The example produces `preview/lab-tap-grid/index.html`, `README.txt`, `preview.json` and the fictional `JOURNAL.md` next to it. The preview metadata explicitly marks execution as not run by the builder. This is the original pinned RAITH/ATUM app runner with only its application block replaced. It requires the exact compatible RAITH runtime installed on the same permitted origin; no silent runtime install or fallback renderer. A generated HTML file is not proof of successful execution.
 
 The [validation workflow](.github/workflows/validate.yml) generates preview artifacts for review. A public storefront, in-OS Store client integration, native package support and independent browser/device qualification are follow-up work. Do not treat unreviewed PR previews as accepted Store software.
 

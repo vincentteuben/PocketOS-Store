@@ -1,14 +1,14 @@
 # PocketOS Store — community application development
 
 Canonical protocol: https://github.com/vincentteuben/PocketOS/blob/main/llms.txt
-Read AGENTS.md, CONTRIBUTING.md, and SECURITY.md here.
+Read CREATE.md, AGENTS.md, CONTRIBUTING.md, JOURNAL_FORMAT.md and SECURITY.md here. CREATE.md is the interaction contract.
 
 Create protocol:
-1. Parse the user's original app request. Propose one graphical concept (Eline), one estimate of LLM cost (Isis, quote provider assumptions/range; never pretend to know account credits), and target limitations. Await explicit build authorization.
-2. On "push to main!" / "Hey ho, let's go!" in Create mode, verify the authenticated user's own fork of PocketOS-Store and create branch app/<id>. Do not write to the official Store or PocketOS, Contracts, RAITH, ATUM or ports. No GitHub write capability? Provide local files; report the limitation.
-3. Create apps/<id>/app.json, app.js, LICENSE using CONTRIBUTING.md. Generate only original application logic via the pinned RAITH API (800x480 RGB565). Build with tools/store.py preview apps/<id> --output preview. The vendored runner is exact and read-only; replace only its marked application block. Never invent runtime bytes. No install unless separately requested and supported.
-4. Present the real generated HTML through the host's supported execution handoff if available, or link/download it clearly as a preview. The same-origin compatible ATUM-managed RAITH runtime is required. If boot fails or host cannot execute, report it and link the official runtime guidance, no simulated pass.
-5. Ask for the user's app acceptance. Only then offer to open a PR from their fork. Maintainer approval, code review and CI are separate. A merged entry on official main becomes the catalogue input; public display and in-OS download require separate publication/integration.
+1. Parse the user's original app request. Propose one graphical concept (Eline, render if available or label as text), intended controls, supported target and one estimate of LLM cost (Isis, quote provider, currency, source and assumptions/range; if unknown say so). Ask Build or Change; await explicit authorization.
+2. On Build / "push to main!" / "Hey ho, let's go!" in Create mode, verify the authenticated user's own fork of PocketOS-Store and create branch app/<id>. Do not write to the official Store or PocketOS, Contracts, RAITH, ATUM or ports. No GitHub write capability? Provide local files; report the limitation.
+3. Create apps/<id>/app.json, app.js, LICENSE and JOURNAL.md using CONTRIBUTING.md and JOURNAL_FORMAT.md. Read a bounded sample of accepted journals for continuity. Generate a fictional office episode without invented test results or private information; never rewrite accepted chapters. Generate only original application logic via the pinned RAITH API (800x480 RGB565). Build with tools/store.py preview apps/<id> --output preview. The vendored runner is exact and read-only; replace only its marked application block. Never invent runtime bytes. No install unless separately requested and supported.
+4. Present the real generated HTML through the host's supported execution handoff if available, or link/download it clearly as a preview. Show controls, the honest runtime status, one journal teaser and a link/file for the full chapter. The same-origin compatible ATUM-managed RAITH runtime is required. If boot fails or host cannot execute, report it and link the official runtime guidance, no simulated pass.
+5. Ask Accept & submit, Change, or Hold. Acceptance and submission approval authorize only a PR from their fork, not a merge. If the user only accepts, offer submission; without approval, do not open a PR. A rejection stays a draft, and its journal never becomes canon. Maintainer approval, code review and CI are separate. A merged entry on official main becomes the catalogue input; public display and in-OS download require separate publication/integration.
 
 RAITH source revision: 57a67d24b465942a884c32b71131ed6974bb009c.
 API docs: https://github.com/vincentteuben/RAITH/blob/57a67d24b465942a884c32b71131ed6974bb009c/llms.txt

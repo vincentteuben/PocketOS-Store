@@ -13,7 +13,9 @@ TEMPLATE_BLOB = "abbbc84122f19245a7cd92129fade24a96534bcb"
 BEGIN = b"// BEGIN APPLICATION: replace only this block for a new app.\n"
 END = b"// END APPLICATION\n"
 FIELDS = {"id", "name", "description", "version", "author", "license", "format"}
-FILES = {"app.json", "app.js", "LICENSE"}
+FILES = {"app.json", "app.js", "LICENSE", "JOURNAL.md"}
+JOURNAL_NOTICE = "> Fictional office story — not a test or release report."
+JOURNAL_MAX_BYTES = 32768
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -27,7 +29,7 @@ def read_app(directory):
         raise ValueError(f"Not a regular app directory: {directory}")
     entries = list(directory.iterdir())
     if {p.name for p in entries} != FILES or any(p.is_symlink() or not p.is_file() for p in entries):
-        raise ValueError(f"{directory}: expected only app.json, app.js and LICENSE regular files")
+        raise ValueError(f"{directory}: expected only app.json, app.js, LICENSE and JOURNAL.md regular files")
     if (directory / "app.json").stat().st_size > 8192:
         raise ValueError("Manifest too large")
     def unique_keys(pairs):
@@ -61,7 +63,20 @@ def read_app(directory):
     text = code.decode("utf-8")
     if re.search(r"<\s*/?\s*script\b", text, re.I) or "BEGIN APPLICATION" in text or "END APPLICATION" in text or "\x00" in text:
         raise ValueError("Application contains unsafe HTML boundaries or reserved markers")
-    return m, code, license_text
+    journal_path = directory / "JOURNAL.md"
+    if not 0 < journal_path.stat().st_size <= JOURNAL_MAX_BYTES:
+        raise ValueError("Missing or oversized journal")
+    journal = journal_path.read_bytes()
+    journal_text = journal.decode("utf-8")
+    journal_lines = journal_text.splitlines()
+    if not journal_lines or not re.fullmatch(r"# \S.*", journal_lines[0]):
+        raise ValueError("Journal must begin with a chapter title")
+    body = [line.strip() for line in journal_lines[1:] if line.strip()]
+    if len(body) < 2 or body[0] != JOURNAL_NOTICE:
+        raise ValueError("Journal requires fiction notice and a story")
+    if any(ord(c) < 32 and c not in "\r\n\t" for c in journal_text) or re.search(r"<|>|https?://|!\[|\]\(", "\n".join(body[1:]), re.I):
+        raise ValueError("Journal must use plain Markdown prose without raw HTML, URLs, links or images")
+    return m, code, license_text, journal
 
 def load_template():
     data = (ROOT / "vendor" / "raith-app.html").read_bytes()
@@ -84,7 +99,7 @@ def syntax_check(html):
         subprocess.run(["node", "--check", str(js)], check=True)
 
 def build_app(directory, output, template):
-    m, code, license_text = read_app(directory)
+    m, code, license_text, journal = read_app(directory)
     upstream_license = (ROOT / "vendor" / "raith-LICENSE").read_bytes()
     license_header = b"<!--\nRAITH runtime license:\n" + upstream_license + b"\nApplication license:\n" + license_text.encode("utf-8") + b"\n-->\n"
     html = license_header + render(template, code)
@@ -94,8 +109,23 @@ def build_app(directory, output, template):
     (target / "index.html").write_bytes(html)
     (target / "LICENSE").write_text(license_text, encoding="utf-8")
     (target / "RAITH-LICENSE").write_bytes((ROOT / "vendor" / "raith-LICENSE").read_bytes())
-    # Keep upstream and app license texts bundled alongside the downloadable HTML.
-    return {**m, "preview": f'{m["id"]}/index.html', "sha256": digest(html)}
+    # Keep the story and both licenses bundled alongside the downloadable HTML.
+    (target / "JOURNAL.md").write_bytes(journal)
+    info = {**m, "preview": f'{m["id"]}/index.html', "sha256": digest(html),
+            "journal": f'{m["id"]}/JOURNAL.md', "journal_sha256": digest(journal)}
+    (target / "preview.json").write_text(json.dumps({**info,
+        "build_status": "assembled-syntax-checked", "runtime_execution": "not-run"},
+        indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    guide = (f'{m["name"]} v{m["version"]}\n\n'
+             'Preview assembled and syntax-checked; the application was NOT run by this builder.\n'
+             'To open index.html, use a supported host with the exact compatible ATUM-managed '
+             'RAITH ABI 1 runtime on the same permitted origin. Run only on a disposable '
+             'separate origin/profile without sensitive data; do not silently install the runtime.\n'
+             'Runtime guidance: https://github.com/vincentteuben/RAITH/blob/57a67d24b465942a884c32b71131ed6974bb009c/llms.txt\n'
+             'Review JOURNAL.md (fiction), preview.json (build status and hashes), and both licenses.\n'
+             'Only submit after the user accepts this specific app revision and approves submission.\n')
+    (target / "README.txt").write_text(guide, encoding="utf-8")
+    return info
 
 def build_catalog(output):
     template = load_template()
@@ -130,7 +160,9 @@ def main():
             print(f"Built {len(result['apps'])} catalogue entries (not execution acceptance)")
         else:
             result = build_app(args.app, args.output, load_template())
-            print(f"Preview built: {args.output / result['preview']} (not execution acceptance)")
+            print(f"Preview built: {args.output / result['preview']} (assembly/syntax only; not run)")
+            print(f"Read opening guidance: {args.output / result['id'] / 'README.txt'}")
+            print(f"Read the fictional office chapter: {args.output / result['journal']}")
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"Store build failed: {error}", file=sys.stderr)
         return 1
