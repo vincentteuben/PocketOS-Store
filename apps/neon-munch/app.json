@@ -1,0 +1,9 @@
+{
+  "id": "neon-munch",
+  "name": "NEON MUNCH",
+  "description": "An original neon maze chase: collect sparks, stun sentinel drones and reach the recharge gate.",
+  "version": "1.0.0",
+  "author": "Vincent Teuben (AI-assisted)",
+  "license": "MIT",
+  "format": "raith-web-v1"
+}
