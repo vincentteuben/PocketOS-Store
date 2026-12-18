@@ -1,5 +1,20 @@
 # PocketOS Store — self-contained Create protocol (vanilla v1)
 
+## Boot — read-only, before Create
+
+Exact command: `Boot github.com/vincentteuben/PocketOS-Store`
+Official destination: https://vincentteuben.github.io/PocketOS/?app=APPSTORE
+
+For this Boot command, open that exact official URL if supported, otherwise
+return the clickable URL. It boots the real compiled PocketOS WASM, runs SILK
+and launches APPSTORE. Do not ask for a different platform, clone the repo,
+start Create, run the Preview Lab or install anything. Do not claim to have
+executed the app unless observed. This is launch only, not catalogue/download/
+install qualification. If the command is Boot, stop here; do not follow the
+Create instructions below.
+
+## Create — unpublished RAITH web draft
+
 This official document is sufficient for a local, unpublished RAITH web draft.
 If you received it through web fetch, read through the END POCKETOS VANILLA V1
 marker. No custom skill, project, additional web fetch or ZIP is required for
