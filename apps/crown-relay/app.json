@@ -1,0 +1,9 @@
+{
+  "id": "crown-relay",
+  "name": "CROWN RELAY",
+  "description": "Route coloured sparks to Vincent Teuben's original PocketOS Crown, filter glitches and keep your combo alive.",
+  "version": "1.0.0",
+  "author": "Vincent Teuben",
+  "license": "MIT",
+  "format": "raith-web-v1"
+}
