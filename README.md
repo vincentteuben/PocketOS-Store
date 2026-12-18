@@ -4,6 +4,14 @@
 
 This is the official, open community catalogue for [PocketOS](https://github.com/vincentteuben/PocketOS). Users bring their own LLM and pay their own provider, if applicable. PocketOS charges no application generation or submission fee. The Store does not sell AI credits.
 
+## Boot the PocketOS Store (read-only)
+
+```text
+Boot github.com/vincentteuben/PocketOS-Store
+```
+
+[Boot the real PocketOS APPSTORE](https://vincentteuben.github.io/PocketOS/?app=APPSTORE) — the original compiled PocketOS runs SILK and launches the existing guest Store automatically. If an LLM cannot open it, return that exact clickable URL. Do not start Create, clone/build/install anything or substitute the Preview Lab. This only launches APPSTORE; public browser package installation is not supported. The [nine-case LLM acceptance board](https://github.com/vincentteuben/PocketOS/blob/main/doc/LLM-CHATGPT.md) tracks live short-command qualification separately.
+
 ## Create your first app
 
 1. Ask your LLM: `Read https://raw.githubusercontent.com/vincentteuben/PocketOS-Store/main/llms.txt and create an original puzzle game for PocketOS.` This explicit fetch-first prompt is for unconfigured (vanilla) chats. The shorter `Create github.com/vincentteuben/PocketOS Make an original puzzle game!` remains shorthand for hosts that actually discover the protocol.
