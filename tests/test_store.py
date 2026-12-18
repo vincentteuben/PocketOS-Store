@@ -1,3 +1,5 @@
+import hashlib
+import itertools
 import json
 from pathlib import Path
 import shutil
@@ -165,6 +167,65 @@ class StoreTests(unittest.TestCase):
                 store.read_app(self.app)
         path.write_text(original, encoding="utf-8")
         store.read_app(self.app)
+
+    def test_schema_is_exact_pinned_contract(self):
+        data = store.SCHEMA_PATH.read_bytes()
+        blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+        self.assertEqual(blob, store.SCHEMA_BLOB)
+        self.assertEqual(store.FIELDS, {"id", "name", "description", "version", "author", "license", "format"})
+        self.assertEqual(store.OPTIONAL_FIELDS, {"place-of-birth", "method-of-birth", "spark-creator"})
+        countries = store.PROPERTIES["place-of-birth"]["enum"]
+        self.assertEqual(len(set(countries)), 249)
+        self.assertTrue({"NL", "AW", "JM", "GB"} <= set(countries))
+
+    def test_all_optional_field_combinations_and_legacy(self):
+        path = self.app / "app.json"
+        legacy = json.loads(path.read_text())
+        extra = {"place-of-birth": "NL", "method-of-birth": "ChatGPT", "spark-creator": "Timo"}
+        for n in range(4):
+            for subset in itertools.combinations(extra, n):
+                manifest = {**legacy, **{k: extra[k] for k in subset}}
+                with self.subTest(fields=subset):
+                    path.write_text(json.dumps(manifest), encoding="utf-8")
+                    self.assertEqual(store.read_app(self.app)[0], manifest)
+
+    def test_invalid_provenance(self):
+        path = self.app / "app.json"
+        legacy = json.loads(path.read_text())
+        for field, value in (
+            ("place-of-birth", "nl"), ("place-of-birth", "ZZ"),
+            ("place-of-birth", "UK"), ("place-of-birth", "NLD"),
+            ("place-of-birth", ""), ("place-of-birth", None),
+            ("place-of-birth", ["NL"]),
+            ("method-of-birth", ""), ("method-of-birth", " "),
+            ("method-of-birth", "A"*81), ("method-of-birth", 12),
+            ("method-of-birth", "Chat\nGPT"), ("spark-creator", None),
+            ("spark-creator", "name\x00"), ("spark-creator", "\ud800"),
+            ("spark-creator", "X"*81), ("unknown", "value"),
+        ):
+            with self.subTest(field=field, value=value):
+                path.write_text(json.dumps({**legacy, field: value}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    store.read_app(self.app)
+        path.write_text(json.dumps(legacy)[:-1] + ', "place-of-birth": "NL", "place-of-birth": "AW"}')
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            store.read_app(self.app)
+
+    def test_provenance_in_preview_and_catalogue_metadata(self):
+        path = self.app / "app.json"
+        extra = {"place-of-birth": "AW", "method-of-birth": "Manual <tool>", "spark-creator": "A & B"}
+        manifest = {**json.loads(path.read_text()), **extra}
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        info = store.build_app(self.app, self.root / "provenance", store.load_template())
+        meta = json.loads((self.root / "provenance" / info["id"] / "preview.json").read_text())
+        for key, value in extra.items():
+            self.assertEqual(info[key], value)
+            self.assertEqual(meta[key], value)
+        html = (self.root / "provenance" / info["preview"]).read_text()
+        self.assertIn("🇦🇼", html)
+        self.assertIn("Manual &lt;tool&gt;", html)
+        self.assertIn("A &amp; B", html)
+        self.assertNotIn("Manual <tool>", html)
 
     def test_catalogue(self):
         data = store.build_catalog(self.root / "catalogue")

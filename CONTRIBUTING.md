@@ -6,7 +6,7 @@
 
 Make an app in a fork: put exactly these four files in `apps/<id>/`.
 
-* `app.json`: strict metadata, all fields shown below. ID is lowercase namespace-like (letters, digits, hyphens, 3–64 chars) and unique. Version is numeric MAJOR.MINOR.PATCH.
+* `app.json`: strict metadata, seven required fields shown below, plus three optional provenance fields. ID is lowercase namespace-like (letters, digits, hyphens, 3–64 chars) and unique. Version is numeric MAJOR.MINOR.PATCH.
 * `app.js`: UTF-8 JS, up to 128 KiB, defining `const app = { frame(gpu, dt, seconds) {...} }`. Optional `init(gpu)` and `status()`. Use only the documented GPU API; `gpu.keys()` and `gpu.contacts()` for accessible input. Frame work must be bounded. No HTML, external scripts, DOM, host storage, eval, timers or network. Do not include application markers or script tags.
 * `LICENSE`: MIT text with actual contributor copyright. No assets/code you do not have permission to publish.
 * `JOURNAL.md`: one new original chapter of the fictional PocketOS office series, in the plain Markdown form defined by [JOURNAL_FORMAT.md](JOURNAL_FORMAT.md). Keep it with the app preview, no private details or invented test evidence; append new chapters on app updates without rewriting accepted text.
@@ -19,9 +19,24 @@ Make an app in a fork: put exactly these four files in `apps/<id>/`.
   "version": "1.0.0",
   "author": "yourname",
   "license": "MIT",
-  "format": "raith-web-v1"
+  "format": "raith-web-v1",
+  "place-of-birth": "NL",
+  "method-of-birth": "Manual",
+  "spark-creator": "your-public-alias"
 }
 ```
+
+The last three fields are voluntary, independently optional. For unknown or
+unshared origin/method/spark, omit the key entirely (no nulls or guesses).
+`place-of-birth` is the app's declared ISO 3166-1 alpha-2 country code,
+not a person's citizenship or inferred location. `method-of-birth` identifies
+the creation tool/method; `spark-creator` is a public name or pseudonym for
+the original idea creator (may differ from author). Method and spark: 1–80
+nonblank Unicode code points, no ASCII controls. Existing manifests are valid
+unchanged. All other unknown/duplicate keys remain invalid.
+Canonical contract: https://github.com/vincentteuben/PocketOS-Contracts/blob/5fdc23a027acb16101d76d2e4ae0c22376bbabcb/Store/README.md
+(pinned schema is vendored in the Store). These fields flow into catalogue
+and preview metadata; display flags from the country code, not user images.
 
 `python tools/store.py preview apps/yourname-my-app --output preview` generates a downloadable preview bundle (self-contained index.html, legacy installed.html, first-run guide, machine-readable metadata, story-first JOURNAL.html/STORY.txt, archival journal, and all licenses); `python tools/store.py build --output dist` validates every catalogue entry. Do not commit generated `dist/` or `preview/`. Use the fixture in `examples/lab-tap-grid/` as a small reference.
 

@@ -80,7 +80,13 @@ Metadata example (replace values):
 ID 3–64 lowercase letters/digits/hyphens, first and last alphanumeric, matches
 directory name; version numeric MAJOR.MINOR.PATCH with no leading zeroes;
 name/description/author max 80/300/80 chars; no empty fields, control chars,
-duplicate or extra fields. Manifest <=8192 bytes. JS 1–131072 bytes UTF-8.
+duplicate or extra fields except the following three optional provenance fields:
+"place-of-birth": ISO 3166-1 alpha-2 uppercase (e.g. NL, AW); the app's origin,
+not someone's nationality. "method-of-birth": creation method/tool (e.g.
+ChatGPT, Manual). "spark-creator": public name/pseudonym of the idea's creator,
+which may differ from author. Method and spark max 80 nonblank Unicode
+characters, no ASCII controls. Omit unknown/unshared values; no nulls or
+location inference. Manifest <=8192 bytes. JS 1–131072 bytes UTF-8.
 Use actual author and MIT copyright; if unknown label contributor placeholder
 in draft and confirm before submission. Preserve relevant copyright notices.
 LICENSE <=16384 bytes, use full unmodified MIT terms below; add actual
