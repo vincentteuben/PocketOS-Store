@@ -19,7 +19,13 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE_BLOB = "abbbc84122f19245a7cd92129fade24a96534bcb"
 BEGIN = b"// BEGIN APPLICATION: replace only this block for a new app.\n"
 END = b"// END APPLICATION\n"
-FIELDS = {"id", "name", "description", "version", "author", "license", "format"}
+# Exact vendored PocketOS-Contracts V1 schema. No network dependency.
+SCHEMA_PATH = ROOT / "vendor" / "ApplicationManifest.schema.json"
+SCHEMA_BLOB = "1258dd94f813f31dd51c3288839cb071d7f311ce"
+SCHEMA = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+FIELDS = set(SCHEMA["required"])
+PROPERTIES = SCHEMA["properties"]
+OPTIONAL_FIELDS = set(PROPERTIES) - FIELDS
 FILES = {"app.json", "app.js", "LICENSE", "JOURNAL.md"}
 JOURNAL_NOTICE = "> Fictional office story — not a test or release report."
 JOURNAL_MAX_BYTES = 32768
@@ -30,6 +36,25 @@ def digest(data):
 def validate_text(value, label, maximum):
     if not isinstance(value, str) or not value.strip() or len(value) > maximum or any(ord(c) < 32 for c in value):
         raise ValueError(f"Invalid {label}")
+    # Reject isolated surrogate code points, even when escaped in JSON.
+    value.encode("utf-8")
+
+def validate_manifest(m, directory_name):
+    if not isinstance(m, dict) or not FIELDS <= set(m) <= set(PROPERTIES):
+        raise ValueError("Invalid manifest fields")
+    if not isinstance(m["id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,62}[a-z0-9]", m["id"]) or m["id"] != directory_name:
+        raise ValueError("Invalid id or directory mismatch")
+    if not isinstance(m["version"], str) or not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", m["version"]) or len(m["version"]) > PROPERTIES["version"]["maxLength"]:
+        raise ValueError("Invalid version")
+    for key in ("name", "description", "author", "method-of-birth", "spark-creator"):
+        if key in m:
+            validate_text(m[key], key, PROPERTIES[key]["maxLength"])
+    if "place-of-birth" in m:
+        country = m["place-of-birth"]
+        if not isinstance(country, str) or country not in PROPERTIES["place-of-birth"]["enum"]:
+            raise ValueError("Invalid place-of-birth (expected ISO 3166-1 alpha-2)")
+    if m["license"] != PROPERTIES["license"]["const"] or m["format"] != PROPERTIES["format"]["const"]:
+        raise ValueError("Unsupported license or format")
 
 def read_app(directory):
     if directory.is_symlink() or not directory.is_dir():
@@ -47,16 +72,7 @@ def read_app(directory):
             data[key] = value
         return data
     m = json.loads((directory / "app.json").read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
-    if not isinstance(m, dict) or set(m) != FIELDS:
-        raise ValueError(f"{directory}: invalid manifest fields")
-    if not isinstance(m["id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,62}[a-z0-9]", m["id"]) or m["id"] != directory.name:
-        raise ValueError("Invalid id or directory mismatch")
-    if not isinstance(m["version"], str) or not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", m["version"]) or len(m["version"]) > 32:
-        raise ValueError("Invalid version")
-    for key, size in (("name", 80), ("description", 300), ("author", 80)):
-        validate_text(m[key], key, size)
-    if m["license"] != "MIT" or m["format"] != "raith-web-v1":
-        raise ValueError("Unsupported license or format")
+    validate_manifest(m, directory.name)
     license_file = directory / "LICENSE"
     if license_file.stat().st_size > 16384:
         raise ValueError("License too large")
@@ -101,6 +117,19 @@ def syntax_check(html):
         js.write_bytes(script)
         subprocess.run(["node", "--check", str(js)], check=True)
 
+def provenance_html(m):
+    # Metadata is a user declaration, not verified identity or geography.
+    parts = []
+    country = m.get("place-of-birth")
+    if country:
+        flag = "".join(chr(0x1F1E6 + ord(c) - ord("A")) for c in country)
+        parts.append(f'<p>Place of birth: <span aria-hidden="true">{flag}</span> {esc(country)}</p>')
+    if "method-of-birth" in m:
+        parts.append(f'<p>Method of birth: {esc(m["method-of-birth"])}</p>')
+    if "spark-creator" in m:
+        parts.append(f'<p>Original spark: {esc(m["spark-creator"])}</p>')
+    return '<div class="app-provenance">' + "".join(parts) + "</div>" if parts else ""
+
 def preview_document(runner, m, journal, license_header, mode):
     # HTML is a complete UTF-8 document, not a fragment for an unspecified viewer.
     # Story and instructions are visible even when scripts are stripped/disabled.
@@ -112,7 +141,7 @@ def preview_document(runner, m, journal, license_header, mode):
     header = (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
               '<meta name="viewport" content="width=device-width, initial-scale=1">'
               f'<title>{esc(m["name"])} · PocketOS</title><style>{STYLE}</style></head>'
-              f'<body><main><h1>{esc(m["name"])}</h1><div class="preview-help">'
+              f'<body><main><h1>{esc(m["name"])}</h1>{provenance_html(m)}<div class="preview-help">'
               f'<p>{help_text}</p><p>If the status stays NOT STARTED, the file viewer is not executing '
               'JavaScript. Download/open this HTML as a page in a full browser (e.g. Safari), in an isolated '
               'profile. The story below is always readable, even without JavaScript.</p>'

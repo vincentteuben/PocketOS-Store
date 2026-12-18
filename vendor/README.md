@@ -32,3 +32,12 @@ https://github.com/vincentteuben/PocketOS/blob/cfc1e26fa14761c838f048634e39ba8ef
 (SHA-256 `3f2e0e81a4b55499dcd92508669c791821bcb7fb3def4c472318f15088b641f6`).
 The reading editions embed this artwork (no network) and its MIT notice
 (vendor/pocketos-LICENSE); canonical ASCII remains in the archived journal.
+
+## Application manifest contract
+
+`ApplicationManifest.schema.json` is a byte-for-byte copy of the V1 contract:
+https://github.com/vincentteuben/PocketOS-Contracts/blob/5fdc23a027acb16101d76d2e4ae0c22376bbabcb/Store/ApplicationManifest.schema.json
+
+Git blob: `1258dd94f813f31dd51c3288839cb071d7f311ce`. No network fetch during validation.
+The validator and regression tests enforce the existing seven required and
+three independently optional provenance fields.
